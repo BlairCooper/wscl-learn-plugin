@@ -2,11 +2,11 @@
 declare(strict_types=1);
 namespace WSCL\Learn\LearnDash;
 
+use Psr\Log\LoggerInterface;
 use RCS\WP\Settings\AdminSettingsTab;
 use RCS\WP\Validation\EmailValidator;
 use RCS\WP\Validation\StringValidator;
 use WSCL\Learn\WsclLearnOptions;
-use Psr\Log\LoggerInterface;
 use WSCL\Learn\WsclLearnOptionsInterface;
 
 class LearnDashSettingsTab extends AdminSettingsTab
@@ -17,15 +17,17 @@ class LearnDashSettingsTab extends AdminSettingsTab
     const OPTIONS_SECTION_NOTIFY_TITLE = 'Training Due Message';
 
     /** @var array<string, string> */
-    private static array $fieldNameMap = array (
-        WsclLearnOptions::MSG_FROM_NAME_ID     => 'Sender Name',
-        WsclLearnOptions::MSG_FROM_ADDRESS_ID  => 'Sender Address',
-        WsclLearnOptions::MSG_SUBJECT_ID       => 'Subject',
-        WsclLearnOptions::MSG_BODY_ID          => 'Message Body'
+    private static array $fieldNameMap = array(
+        WsclLearnOptions::MSG_FROM_NAME_ID => 'Sender Name',
+        WsclLearnOptions::MSG_FROM_ADDRESS_ID => 'Sender Address',
+        WsclLearnOptions::MSG_SUBJECT_ID => 'Subject',
+        WsclLearnOptions::MSG_BODY_ID => 'Message Body'
     );
 
-    public function __construct(LoggerInterface $logger, WsclLearnOptionsInterface $options)
-    {
+    public function __construct(
+        LoggerInterface $logger,
+        WsclLearnOptions $options
+    ) {
         parent::__construct(self::TAB_NAME, $options, $logger);
     }
 
@@ -41,7 +43,7 @@ class LearnDashSettingsTab extends AdminSettingsTab
                 print '<p>Enter the information for the notification email below:</p>';
             },
             $pageSlug
-            );
+        );
 
         add_settings_field(
             WsclLearnOptions::MSG_FROM_NAME_ID,
@@ -50,16 +52,16 @@ class LearnDashSettingsTab extends AdminSettingsTab
                 $this->renderTextField(
                     WsclLearnOptions::MSG_FROM_NAME_ID,
                     'The name messages should appear from.',
-                    array (
-                        'size'      => 40,
+                    array(
+                        'size' => 40,
                         'maxlength' => 64,
-                        'required'  => null
+                        'required' => null
                     )
-                    );
+                );
             }, // Callback
             $pageSlug, // Page
             self::OPTIONS_SECTION_NOTIFY_ID // Section
-            );
+        );
 
         add_settings_field(
             WsclLearnOptions::MSG_FROM_ADDRESS_ID,
@@ -68,11 +70,11 @@ class LearnDashSettingsTab extends AdminSettingsTab
                 $this->renderEmailField(
                     WsclLearnOptions::MSG_FROM_ADDRESS_ID,
                     'The email address messages should appear from.'
-                    );
+                );
             }, // Callback
             $pageSlug, // Page
             self::OPTIONS_SECTION_NOTIFY_ID // Section
-            );
+        );
 
         add_settings_field(
             WsclLearnOptions::MSG_SUBJECT_ID,
@@ -81,17 +83,17 @@ class LearnDashSettingsTab extends AdminSettingsTab
                 $this->renderTextField(
                     WsclLearnOptions::MSG_SUBJECT_ID,
                     'Placeholders available in the body can also be used in the subject',
-                    array (
-                        'size'      => 80,
+                    array(
+                        'size' => 80,
                         'minlength' => 5,
                         'maxlength' => 255,
-                        'required'  => null
+                        'required' => null
                     )
-                    );
+                );
             }, // Callback
             $pageSlug, // Page
             self::OPTIONS_SECTION_NOTIFY_ID // Section
-            );
+        );
 
         $fieldDescription = join(
             '<br>',
@@ -103,9 +105,9 @@ class LearnDashSettingsTab extends AdminSettingsTab
                     fn(string $field, string $description) => sprintf('{%s} => %s', $field, $description),
                     array_keys(CheckCourseExpirationTask::MSG_PLACEHOLDERS),
                     array_values(CheckCourseExpirationTask::MSG_PLACEHOLDERS)
-                    )
                 )
-            );
+            )
+        );
 
         add_settings_field(
             WsclLearnOptions::MSG_BODY_ID,
@@ -114,11 +116,11 @@ class LearnDashSettingsTab extends AdminSettingsTab
                 $this->renderRteTextField(
                     WsclLearnOptions::MSG_BODY_ID,
                     $fieldDescription
-                    );
+                );
             },
             $pageSlug,
             self::OPTIONS_SECTION_NOTIFY_ID
-            );
+        );
     }
 
 
@@ -138,7 +140,7 @@ class LearnDashSettingsTab extends AdminSettingsTab
             foreach ($input as $key => $value) {
                 switch ($key) {
                     case WsclLearnOptions::MSG_FROM_ADDRESS_ID:
-                        if ( (new EmailValidator($this->pageSlug, $key, self::$fieldNameMap[$key]))->isValid($value) ) {
+                        if ((new EmailValidator($this->pageSlug, $key, self::$fieldNameMap[$key]))->isValid($value)) {
                             $this->options->setValue($key, sanitize_text_field($value));
                         }
                         break;
@@ -146,13 +148,13 @@ class LearnDashSettingsTab extends AdminSettingsTab
                     case WsclLearnOptions::MSG_FROM_NAME_ID:
                     case WsclLearnOptions::MSG_SUBJECT_ID:
                         if ((new StringValidator($this->pageSlug, $key, self::$fieldNameMap[$key]))->isValid($value)) {
-                            $this->options->setValue( $key, sanitize_text_field($value) );
+                            $this->options->setValue($key, sanitize_text_field($value));
                         }
                         break;
 
                     case WsclLearnOptions::MSG_BODY_ID:
                         if ((new StringValidator($this->pageSlug, $key, self::$fieldNameMap[$key]))->isValid($value)) {
-                            $this->options->setValue( $key, wpautop(wp_kses_post($value)) );
+                            $this->options->setValue($key, wpautop(wp_kses_post($value)));
                         }
                         break;
 
@@ -164,8 +166,7 @@ class LearnDashSettingsTab extends AdminSettingsTab
             $this->logger->info('Post sanitized data:', $this->options->getValues());
 
             return $this->options->getValues();
-        }
-        else {
+        } else {
             return $input;
         }
     }

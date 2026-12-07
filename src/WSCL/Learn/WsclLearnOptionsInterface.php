@@ -1,10 +1,10 @@
 <?php
-declare(strict_types = 1);
+declare(strict_types=1);
 namespace WSCL\Learn;
 
-use RCS\WP\PluginOptionsInterface;
+use RCS\WP\WordPressOptions;
 
-interface WsclLearnOptionsInterface extends PluginOptionsInterface
+interface WsclLearnOptionsInterface
 {
     public function setMsgFromName(string $name): void;
     public function getMsgFromName(): string;

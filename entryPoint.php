@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace WSCL\Learn;
 
+use RCS\WP\WordPressPlugin;
+
 /**
  * Entry point of WSCL Learn website customizations.
  *
@@ -20,12 +22,12 @@ defined('ABSPATH') || exit;
 
 const VENDOR_AUTOLOAD_PHP = '/vendor/autoload.php';
 
-if (file_exists(__DIR__.VENDOR_AUTOLOAD_PHP)) {
-    $vendorAutoload = __DIR__.VENDOR_AUTOLOAD_PHP;
+if (file_exists(__DIR__ . VENDOR_AUTOLOAD_PHP)) {
+    $vendorAutoload = __DIR__ . VENDOR_AUTOLOAD_PHP;
 } else {
-    $vendorAutoload = __DIR__.'/..'.VENDOR_AUTOLOAD_PHP;
+    $vendorAutoload = __DIR__ . '/..' . VENDOR_AUTOLOAD_PHP;
 }
 
 require_once($vendorAutoload);  // NOSONAR
 
-(new WsclLearnPlugin())->init(__FILE__);
+WordPressPlugin::kickstart(WsclLearnPlugin::class, __FILE__);
