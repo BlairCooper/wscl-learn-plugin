@@ -10,6 +10,16 @@
 			"name" : "rcs-wp-library"
 		}
 	],
+	"config" : {
+		"allow-plugins" : {
+			"composer/installers" : true,
+			"php-http/discovery" : true,
+			"phpstan/extension-installer" : true
+		},
+		"platform": {
+			"php": "8.2.99"
+		}
+	},
 	"require" : {
 		"php" : ">=8.2",
 		"composer/installers" : "~2.3",
@@ -32,13 +42,6 @@
 		],
 		"psr-4" : {
 			"WSCL\\" : "src/WSCL"
-		}
-	},
-	"config" : {
-		"allow-plugins" : {
-			"composer/installers" : true,
-			"php-http/discovery" : true,
-			"phpstan/extension-installer" : true
 		}
 	}
 }

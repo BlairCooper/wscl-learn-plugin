@@ -1,9 +1,9 @@
 <?php
-declare(strict_types = 1);
+declare(strict_types=1);
 namespace WSCL\Learn;
 
-use RCS\WP\Settings\AdminSettingsTab;
 use Psr\Log\LoggerInterface;
+use RCS\WP\Settings\AdminSettingsTab;
 
 class GeneralOptionsTab extends AdminSettingsTab
 {
@@ -13,13 +13,15 @@ class GeneralOptionsTab extends AdminSettingsTab
     const EMAIL_SECTION_SETTINGS_TITLE = 'Site Email Settings';
 
     /** @var array<string, string> */
-    private static $fieldNameMap = array (
+    private static $fieldNameMap = array(
         WsclLearnOptions::SITE_EMAIL_NAME_KEY => 'Site Name',
         WsclLearnOptions::SITE_EMAIL_ADDRESS_KEY => 'General Email Address',
     );
 
-    public function __construct(LoggerInterface $logger, WsclLearnOptionsInterface $options)
-    {
+    public function __construct(
+        LoggerInterface $logger,
+        WsclLearnOptions $options
+    ) {
         parent::__construct(self::TAB_NAME, $options, $logger);
     }
 
@@ -31,9 +33,10 @@ class GeneralOptionsTab extends AdminSettingsTab
         add_settings_section(
             self::EMAIL_SECTION_SETTINGS_ID,
             self::EMAIL_SECTION_SETTINGS_TITLE,
-            function () { print '<hr>'; },
+            function () {
+                print '<hr>'; },
             $pageSlug
-            );
+        );
 
         add_settings_field(
             WsclLearnOptions::SITE_EMAIL_NAME_KEY,
@@ -43,11 +46,11 @@ class GeneralOptionsTab extends AdminSettingsTab
                     WsclLearnOptions::SITE_EMAIL_NAME_KEY,
                     'The name of the site to use in email messages',
                     []
-                    );
+                );
             },  // Callback
             $pageSlug,  // Page
             self::EMAIL_SECTION_SETTINGS_ID  // Section
-            );
+        );
 
         add_settings_field(
             WsclLearnOptions::SITE_EMAIL_ADDRESS_KEY,
@@ -56,11 +59,11 @@ class GeneralOptionsTab extends AdminSettingsTab
                 $this->renderEmailField(
                     WsclLearnOptions::SITE_EMAIL_ADDRESS_KEY,
                     'Email address to use for messages sent from the web site (e.g. info@washingtonleague.org)',
-                    );
+                );
             },  // Callback
             $pageSlug,  // Page
             self::EMAIL_SECTION_SETTINGS_ID  // Section
-            );
+        );
 
     }
 

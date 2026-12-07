@@ -2,9 +2,9 @@
 declare(strict_types=1);
 namespace WSCL\Learn;
 
-use RCS\WP\PluginOptions;
+use RCS\WP\WordPressOptions;
 
-class WsclLearnOptions extends PluginOptions implements WsclLearnOptionsInterface
+class WsclLearnOptions extends WordPressOptions implements WsclLearnOptionsInterface
 {
     public const OPTION_NAME = 'wscl_learn_site_options';
 
@@ -16,48 +16,25 @@ class WsclLearnOptions extends PluginOptions implements WsclLearnOptionsInterfac
     public const MSG_SUBJECT_ID = 'msgSubjectId';
     public const MSG_BODY_ID = 'msgBodyId';
 
-    /**
-     *
-     * {@inheritDoc}
-     * @see \RCS\WP\PluginOptions::getOptionName()
-     */
-    public function getOptionName(): string
+    public function __construct()
     {
-        return self::OPTION_NAME;
-    }
-
-    /**
-     *
-     * {@inheritDoc}
-     * @see \RCS\WP\PluginOptions::getOptionKeys()
-     */
-    protected function getOptionKeys(): array
-    {
-        return [
-            self::SITE_EMAIL_NAME_KEY,
-            self::SITE_EMAIL_ADDRESS_KEY,
-            self::MSG_FROM_NAME_ID,
-            self::MSG_FROM_ADDRESS_ID,
-            self::MSG_SUBJECT_ID,
-            self::MSG_BODY_ID
-            ];
-    }
-
-    /**
-     *
-     * {@inheritDoc}
-     * @see \RCS\WP\PluginOptions::initializeInstance()
-     */
-    protected function initializeInstance(): void
-    {
-        parent::initializeInstance();
+        parent::__construct(
+            self::OPTION_NAME,
+            [
+                self::SITE_EMAIL_NAME_KEY,
+                self::SITE_EMAIL_ADDRESS_KEY,
+                self::MSG_FROM_NAME_ID,
+                self::MSG_FROM_ADDRESS_ID,
+                self::MSG_SUBJECT_ID,
+                self::MSG_BODY_ID
+            ]
+        );
 
         if (empty($this->getSiteEmailName())) {
             $this->setValue(self::SITE_EMAIL_NAME_KEY, 'WSCL Learning');
             $this->setValue(self::SITE_EMAIL_ADDRESS_KEY, 'info@washingtonleague.org');
         }
     }
-
 
     /*
      * Convienence functions

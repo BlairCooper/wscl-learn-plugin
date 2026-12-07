@@ -1,16 +1,14 @@
 <?php
-declare(strict_types = 1);
+declare(strict_types=1);
 namespace WSCL\Learn;
 
 use Psr\Log\LoggerInterface;
+use RCS\WP\Database\DatabaseUpdater;
+use RCS\WP\Database\DatabaseUpdatesInterface;
 use RCS\WP\PluginInfo;
 use RCS\WP\PluginInfoInterface;
 use RCS\WP\PluginLogger;
-use RCS\WP\PluginOptionsInterface;
-use RCS\WP\BgProcess\BgProcess;
-use RCS\WP\BgProcess\BgProcessInterface;
-use RCS\WP\Database\DatabaseUpdater;
-use RCS\WP\Database\DatabaseUpdatesInterface;
+use RCS\WP\RealtimeOptions;
 use WSCL\Learn\LearnDash\LearnDashCronJob;
 use WSCL\Learn\LearnDash\LearnDashSettingsTab;
 use WSCL\Learn\Shortcodes\InsertJotFormShortcode;
@@ -33,17 +31,10 @@ class ServiceConfig
 
             LoggerInterface::class => \DI\autowire(PluginLogger::class),
 
-            WsclLearnOptionsInterface::class => \DI\factory([WsclLearnOptions::class, 'init']),
-            PluginOptionsInterface::class => \DI\get(WsclLearnOptionsInterface::class),
+            WsclLearnOptionsInterface::class => \DI\autowire(WsclLearnOptions::class),
 
-            BgProcessInterface::class => \DI\autowire(BgProcess::class)
-                ->constructor(params:
-                    [
-                        WsclLearnOptionsInterface::class => \DI\get(WsclLearnOptionsInterface::class)
-                    ]
-                    ),
-
-            LearnDashCronJob::class => \DI\autowire(LearnDashCronJob::class),
+            LearnDashCronJob::class => \DI\autowire()
+                ->constructor(\DI\get(\WSCL\Learn\LearnDash\LearnDashBgProcess::class)),
 
             self::SETTINGS_TABS => [
                 \DI\autowire(GeneralOptionsTab::class),
@@ -58,7 +49,19 @@ class ServiceConfig
             ],
 
             DatabaseUpdatesInterface::class => \DI\autowire(DatabaseUpdates::class),
-            DatabaseUpdater::class => \DI\autowire(),
+            DatabaseBgProcess::class => \DI\autowire(),
+
+            RealtimeOptions::class => \DI\autowire()
+                ->constructor(
+                    'wscl_learn_realtime_options',
+                    [
+                        DatabaseUpdater::DATABASE_VERSION
+                    ]
+                ),
+
+            DatabaseUpdater::class => \DI\autowire()
+                ->constructorParameter('options', \DI\get(RealtimeOptions::class))
+                ->constructorParameter('bgProcess', \DI\get(DatabaseBgProcess::class)),
 
             SgSecurityHelper::class => \DI\autowire()
         ];
